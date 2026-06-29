@@ -10,15 +10,13 @@ window.onerror = function(message, source, lineno, colno, error) {
 
 // Register Service Worker for offline PWA support
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(reg => {
-        console.log("Service Worker registered successfully with scope:", reg.scope);
-      })
-      .catch(err => {
-        console.warn("Service Worker registration failed:", err);
-      });
-  });
+  navigator.serviceWorker.register('./sw.js')
+    .then(reg => {
+      console.log("Service Worker registered successfully with scope:", reg.scope);
+    })
+    .catch(err => {
+      console.warn("Service Worker registration failed:", err);
+    });
 }
 
 // Safe localStorage wrapper to prevent crashes when opened via file:// protocol

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'act-cache-v10';
+const CACHE_NAME = 'act-cache-v11';
 const ASSETS = [
   './',
   './index.html',
