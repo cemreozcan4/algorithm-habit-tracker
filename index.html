@@ -7,6 +7,13 @@
       return false;
     };
   </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('SW registered:', reg.scope))
+        .catch(err => console.warn('SW registration failed:', err));
+    }
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="ACT - Algorithmic Habit Tracker. Break down your goals into milestones, monthly achievements, weekly targets, and daily habits.">

@@ -8,16 +8,7 @@ window.onerror = function(message, source, lineno, colno, error) {
   return false;
 };
 
-// Register Service Worker for offline PWA support
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js')
-    .then(reg => {
-      console.log("Service Worker registered successfully with scope:", reg.scope);
-    })
-    .catch(err => {
-      console.warn("Service Worker registration failed:", err);
-    });
-}
+// Service Worker is registered inside index.html head for faster PWA scanner detection
 
 // Safe localStorage wrapper to prevent crashes when opened via file:// protocol
 const localStorage = (() => {
