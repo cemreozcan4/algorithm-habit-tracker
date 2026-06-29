@@ -8,22 +8,16 @@ window.onerror = function(message, source, lineno, colno, error) {
   return false;
 };
 
-// Self-healing: Unregister any old active service workers to clear cache locks immediately
+// Register Service Worker for offline PWA support
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(registrations => {
-    for (let registration of registrations) {
-      registration.unregister().then(success => {
-        if (success) {
-          console.log("Unregistered old Service Worker successfully to prevent cache locks.");
-          // Clear caches as well
-          if ('caches' in window) {
-            caches.keys().then(names => {
-              for (let name of names) caches.delete(name);
-            });
-          }
-        }
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => {
+        console.log("Service Worker registered successfully with scope:", reg.scope);
+      })
+      .catch(err => {
+        console.warn("Service Worker registration failed:", err);
       });
-    }
   });
 }
 

@@ -2,6 +2,8 @@
   "name": "ACT - Algorithmic Habit Tracker",
   "short_name": "ACT",
   "description": "Break down long-term goals into milestones, monthly achievements, weekly targets, and daily habits.",
+  "id": "/algorithm-habit-tracker/",
+  "categories": ["productivity", "utilities"],
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
@@ -19,12 +21,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
     }
   ]
 }

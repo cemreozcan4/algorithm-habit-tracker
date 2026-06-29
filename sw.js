@@ -1,4 +1,4 @@
-const CACHE_NAME = 'act-cache-v8';
+const CACHE_NAME = 'act-cache-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,6 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './logo.png',
-  './icon.svg',
   './manifest.json'
 ];
 
