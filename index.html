@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    window.onerror = function(message, source, lineno, colno, error) {
+      alert("Diagnostic: " + message + "\nSource: " + source + "\nLine: " + lineno + ":" + colno + "\nStack: " + (error ? error.stack : "N/A"));
+      return false;
+    };
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ACT - Algorithmic Habit Tracker. Break down your goals into milestones, monthly achievements, weekly targets, and daily habits.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ACT - Algorithmic Habit Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo-group" id="btn-logo-home">
+        <img src="icon-192.png" alt="ACT Logo" class="logo-image" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);">
+        <span class="logo-text">ACT</span>
+      </div>
+      <div class="header-actions">
+        <!-- Language Toggle -->
+        <button type="button" id="btn-lang-toggle" class="btn btn-secondary" aria-label="Toggle language">
+          🌐 <span id="lbl-lang-btn">TR</span>
+        </button>
+        <!-- Profile Pill -->
+        <div id="profile-pill" class="profile-pill" style="display: none;">
+          👤 <span id="display-profile-username">nickname</span>
+          <button type="button" id="btn-logout" class="btn-logout" title="Çıkış Yap">➔</button>
+        </div>
+        <button type="button" id="btn-my-goals" class="btn btn-secondary" aria-label="View all goals" style="display: none;">
+          🎯 <span id="lbl-my-goals-btn">My Goals</span>
+        </button>
+        <button type="button" id="btn-new-goal" class="btn btn-primary" aria-label="Create a new goal tracker" style="display: none;">
+          <span class="icon">+</span> <span id="lbl-new-goal">New Goal</span>
+        </button>
+        <button type="button" id="btn-reset" class="btn btn-danger" aria-label="Reset all local data" style="display: none;">
+          <span id="lbl-reset-btn">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="main-content">
+
+    <!-- AUTHENTICATION VIEW -->
+    <section id="auth-view" style="display: none; width: 100%;">
+      <div class="auth-container">
+        <!-- Login Card -->
+        <article id="card-login" class="auth-card glass-card" style="display: none;">
+          <div class="welcome-icon">🔑</div>
+          <h2 id="lbl-login-title">Giriş Yap</h2>
+          <p id="lbl-login-desc" style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">Yol haritalarınıza erişmek için bilgilerinizi girin.</p>
+          
+          <div class="form-group" style="width: 100%;">
+            <label for="login-username" id="lbl-login-user-lbl">Takma Ad (Kullanıcı Adı)</label>
+            <input type="text" id="login-username" class="form-control" placeholder="takma_ad" required>
+          </div>
+          
+          <div class="form-group" style="width: 100%;">
+            <label for="login-password" id="lbl-login-pass-lbl">Şifre</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••" required>
+          </div>
+          
+          <button type="button" id="btn-login-submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 0.5rem;">Giriş Yap</button>
+          
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">
+            Hesabınız yok mu? <a href="#" id="link-goto-register" style="color: var(--accent-teal); text-decoration: none; font-weight: 600;">Kayıt Olun</a>
+          </p>
+        </article>
+
+        <!-- Register Card -->
+        <article id="card-register" class="auth-card glass-card" style="display: none;">
+          <div class="welcome-icon">👤</div>
+          <h2 id="lbl-register-title">Hesap Oluştur</h2>
+          <p id="lbl-register-desc" style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">Verilerinizin güvenli saklanması için profil oluşturun.</p>
+          
+          <div style="display: flex; gap: 1rem; width: 100%;">
+            <div class="form-group" style="flex: 1;">
+              <label for="reg-name" id="lbl-reg-name-lbl">Ad</label>
+              <input type="text" id="reg-name" class="form-control" placeholder="Ahmet" required>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="reg-surname" id="lbl-reg-surname-lbl">Soyad</label>
+              <input type="text" id="reg-surname" class="form-control" placeholder="Yılmaz" required>
+            </div>
+          </div>
+          
+          <div class="form-group" style="width: 100%;">
+            <label for="reg-username" id="lbl-reg-user-lbl">Takma Ad (Kullanıcı Adı)</label>
+            <input type="text" id="reg-username" class="form-control" placeholder="ahmet123" required>
+          </div>
+          
+          <div class="form-group" style="width: 100%;">
+            <label for="reg-password" id="lbl-reg-pass-lbl">Şifre</label>
+            <input type="password" id="reg-password" class="form-control" placeholder="••••" required>
+          </div>
+          
+          <div class="form-group" style="width: 100%;">
+            <label for="reg-password-confirm" id="lbl-reg-pass-conf-lbl">Şifre Doğrulama</label>
+            <input type="password" id="reg-password-confirm" class="form-control" placeholder="••••" required>
+          </div>
+          
+          <button type="button" id="btn-register-submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 0.5rem;">Kayıt Ol ve Başla</button>
+          
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">
+            Zaten hesabınız var mı? <a href="#" id="link-goto-login" style="color: var(--accent-teal); text-decoration: none; font-weight: 600;">Giriş Yapın</a>
+          </p>
+        </article>
+      </div>
+    </section>
+    
+    <!-- EMPTY STATE / WELCOME VIEW -->
+    <section id="welcome-view" style="display: none; width: 100%;">
+      <div class="welcome-container">
+        <!-- Left: Intro Card -->
+        <article class="welcome-left-card glass-card">
+          <div class="welcome-icon">🎯</div>
+          <h1 id="lbl-welcome-title">ACT Habit Tracker</h1>
+          <p id="lbl-welcome-desc">Traditional habit trackers fail because they lack direction. ACT breaks your big ambitions down into quarters, months, weeks, and daily steps automatically.</p>
+          <button type="button" id="btn-start-wizard" class="btn btn-primary">
+            <span id="lbl-start-wizard-btn">Define Your Journey</span>
+          </button>
+        </article>
+        
+        <!-- Right: Active Goals Panel -->
+        <article id="welcome-goals-panel" class="welcome-right-card glass-card" style="display: none;">
+          <h2 id="lbl-welcome-goals-title" style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1.5rem;">Active Journeys</h2>
+          <div id="welcome-goals-list" class="welcome-goals-list">
+            <!-- Dynamically populated list of goals -->
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ACTIVE TRACKER VIEW -->
+    <section id="dashboard-view" class="dashboard-grid" style="display: none;">
+      
+      <!-- Left Column: Core Tracker -->
+      <div class="tracker-column" style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Hero Card (Current Goal & Main Rollup) -->
+        <article class="glass-card goal-hero-card">
+          <div class="goal-hero-info">
+            <div class="goal-title-wrap">
+              <span id="display-category-badge" class="badge badge-teal">Technology</span>
+              <h2 id="display-goal-title">Become a Professional Full-Stack Developer</h2>
+              <div class="goal-meta">
+                <span><span id="lbl-dur-text">Duration</span>: <strong id="display-duration">12 Months</strong></span>
+                <span><span id="lbl-period-text">Active Period</span>: <strong id="display-current-week-label">Month 1, Week 1</strong></span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div id="display-streak-val" class="stat-val">0 Days</div>
+              <div id="lbl-streak-text" class="stat-lbl">Current Streak</div>
+            </div>
+          </div>
+
+          <div class="progress-container">
+            <div class="progress-header">
+              <span id="lbl-progress-title">Goal Roadmap Progress</span>
+              <span id="display-progress-pct">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="display-progress-fill" class="progress-bar-fill"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Phase Timeline Selector -->
+        <section aria-label="Phases Timeline">
+          <div class="section-header-row" style="margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+            <h3 id="lbl-phases-header" style="font-size: 1rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Roadmap Phases</h3>
+          </div>
+          <div id="phases-nav-list" class="phase-nav-container">
+            <!-- Dynamically Rendered Phase Buttons -->
+          </div>
+        </section>
+
+        <!-- Months Detail Grid -->
+        <section aria-label="Months Breakdown">
+          <div class="section-header-row" style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <h3 id="lbl-months-header" style="font-size: 1.1rem; font-weight: 700;">Months in Active Phase</h3>
+          </div>
+          <div id="months-list-grid" class="months-grid">
+            <!-- Dynamically Rendered Months -->
+          </div>
+        </section>
+
+        <!-- Weekly Habits Checklist Board -->
+        <section id="weekly-board" class="glass-card">
+          <div class="weekly-board-title">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span id="active-month-title-display">Month 1</span>
+              <button type="button" id="btn-edit-month-title" class="edit-milestone-btn">Edit Month Target</button>
+            </div>
+            <span style="font-size: 0.85rem; font-weight: 500; color: var(--text-muted);" id="active-week-indicator">Week 1</span>
+          </div>
+
+          <!-- Week Tabs selector -->
+          <nav id="weeks-tabs-row" class="weeks-tabs" aria-label="Weeks selection">
+            <!-- Dynamically rendered Week Tabs -->
+          </nav>
+
+          <!-- Day checklist items -->
+          <div id="days-cards-row" class="days-container">
+            <!-- Dynamically rendered 7 Days of the selected Week -->
+          </div>
+
+          <!-- Active Day's Habits Checklist -->
+          <section id="habits-checklist-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+              <h4 id="active-day-heading" style="font-size: 0.95rem; font-weight: 700;">Monday's Daily Habits</h4>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <button type="button" id="btn-add-habit-trigger" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">+ Add Habit</button>
+                <button type="button" id="btn-edit-week-target" class="edit-milestone-btn">Edit Week Milestones</button>
+              </div>
+            </div>
+            <div id="habits-checklist-list" class="habits-container">
+              <!-- Dynamically rendered habit check rows -->
+            </div>
+          </section>
+        </section>
+
+        <!-- SUPPORTING WIDGETS SECTION -->
+        <section id="widgets-section" class="glass-card" style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <h3 id="lbl-widgets-title" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">Günlük Yardımcı Widget'lar</h3>
+          <div class="widgets-grid">
+            
+            <!-- Book Tracker Widget -->
+            <article id="widget-book" class="widget-card">
+              <h4 id="lbl-widget-book-title" class="widget-header">📚 Kitap Takipçisi</h4>
+              <div class="book-widget-content">
+                <div class="book-cover-container" id="book-cover-trigger">
+                  <input type="file" id="book-cover-input" accept="image/*" style="display: none;">
+                  <div id="book-cover-preview" class="book-cover-preview">
+                    <span>+ Görsel Ekle</span>
+                  </div>
+                </div>
+                <div class="book-info-container">
+                  <input type="text" id="book-title-input" class="form-control" placeholder="Kitap Adı..." style="font-size: 0.85rem; padding: 0.35rem 0.6rem; margin-bottom: 0.5rem;">
+                  <div style="display: flex; gap: 0.5rem; align-items: center; font-size: 0.8rem; color: var(--text-muted);">
+                    <input type="number" id="book-page-current" class="form-control" placeholder="Kaldığın Sayfa" min="0" style="width: 70px; padding: 0.3rem 0.5rem; font-size: 0.8rem;">
+                    <span>/</span>
+                    <input type="number" id="book-page-total" class="form-control" placeholder="Toplam" min="1" style="width: 70px; padding: 0.3rem 0.5rem; font-size: 0.8rem;">
+                  </div>
+                  <button type="button" id="btn-save-book" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem; margin-top: 0.5rem; width: 100%; justify-content: center;">Kaydet</button>
+                </div>
+              </div>
+              <div class="progress-container" style="margin-top: 0.75rem;">
+                <div class="progress-bar-bg" style="height: 6px;">
+                  <div id="book-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-dim); margin-top: 0.25rem;">
+                  <span id="lbl-book-progress-text">İlerleme: 0%</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Water Tracker Widget -->
+            <article id="widget-water" class="widget-card">
+              <h4 id="lbl-widget-water-title" class="widget-header">💧 Su Takipçisi</h4>
+              
+              <!-- Setup Form (weight and height) -->
+              <div id="water-setup-container" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <p id="lbl-water-setup-desc" style="font-size: 0.75rem; color: var(--text-muted);">VKİ'ye göre su hedefinizi belirlemek için bilgilerinizi girin:</p>
+                <div style="display: flex; gap: 0.5rem;">
+                  <input type="number" id="water-height" class="form-control" placeholder="Boy (cm)" min="50" max="250" style="flex: 1; padding: 0.35rem 0.6rem; font-size: 0.8rem;">
+                  <input type="number" id="water-weight" class="form-control" placeholder="Kilo (kg)" min="10" max="300" style="flex: 1; padding: 0.35rem 0.6rem; font-size: 0.8rem;">
+                </div>
+                <button type="button" id="btn-calculate-water" class="btn btn-primary" style="font-size: 0.75rem; padding: 0.35rem; justify-content: center;">Hesapla</button>
+              </div>
+
+              <!-- Active Tracker Container -->
+              <div id="water-active-container" style="display: none; flex-direction: column; gap: 0.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted);">
+                  <div>
+                    <span id="lbl-bmi-val">VKİ: --</span> 
+                    <span id="lbl-bmi-status" class="badge" style="font-size: 0.65rem; padding: 0.1rem 0.3rem; margin-left: 0.25rem;">Normal</span>
+                  </div>
+                  <button type="button" id="btn-recalculate-water" class="edit-milestone-btn" style="font-size: 0.7rem; padding: 0.15rem 0.3rem;">Düzenle</button>
+                </div>
+                <div style="text-align: center; margin: 0.25rem 0;">
+                  <span id="water-logged-val" style="font-size: 1.4rem; font-weight: 800; color: #fff;">0</span>
+                  <span id="water-target-val" style="font-size: 0.85rem; color: var(--text-dim);">/ 2500 ml</span>
+                </div>
+                <div class="progress-bar-bg" style="height: 8px; margin-bottom: 0.5rem;">
+                  <div id="water-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                  <button type="button" id="btn-add-water-250" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem; flex: 1; justify-content: center;">+250 ml</button>
+                  <button type="button" id="btn-add-water-500" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem; flex: 1; justify-content: center;">+500 ml</button>
+                  <button type="button" id="btn-reset-water" class="btn btn-danger" style="font-size: 0.75rem; padding: 0.35rem; justify-content: center; flex: 0.5;">↻</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Walk/Run Step Tracker Widget -->
+            <article id="widget-run" class="widget-card">
+              <h4 id="lbl-widget-run-title" class="widget-header">🏃 Koşu ve Yürüyüş</h4>
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between;">
+                  <div style="flex: 1;">
+                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Adım Sayısı</div>
+                    <div style="font-size: 1.2rem; font-weight: 800;"><span id="run-steps-val">0</span> <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-dim);">/ 10,000</span></div>
+                  </div>
+                  <div style="flex: 1; text-align: right;">
+                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Mesafe</div>
+                    <div style="font-size: 1.2rem; font-weight: 800;"><span id="run-km-val">0.00</span> <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-dim);">km</span></div>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <input type="number" id="run-steps-input" class="form-control" placeholder="+ Adım" min="1" style="flex: 1; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+                  <input type="number" id="run-km-input" class="form-control" placeholder="+ km" min="0.01" step="0.01" style="flex: 1; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button type="button" id="btn-add-run-data" class="btn btn-primary" style="font-size: 0.75rem; padding: 0.35rem; flex: 1; justify-content: center;">Ekle</button>
+                  <button type="button" id="btn-reset-run" class="btn btn-danger" style="font-size: 0.75rem; padding: 0.35rem; justify-content: center; width: 40px;">↻</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Custom Focus Task Widget -->
+            <article id="widget-custom-focus" class="widget-card">
+              <h4 id="lbl-widget-custom-title" class="widget-header">⚙️ Özel Odak Görevi</h4>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <!-- Setup Header Inputs -->
+                <div style="display: flex; gap: 0.25rem;">
+                  <input type="text" id="custom-focus-title" class="form-control" placeholder="Görev Adı..." style="flex: 1.5; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+                  <input type="number" id="custom-focus-target" class="form-control" placeholder="Hedef" min="1" style="flex: 0.7; padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+                  <button type="button" id="btn-save-custom-focus" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.5rem;">Ok</button>
+                </div>
+                
+                <!-- Display Section -->
+                <div id="custom-focus-active-container" style="display: none; flex-direction: column; gap: 0.5rem; margin-top: 0.25rem;">
+                  <div id="display-custom-focus-title" style="font-size: 0.85rem; font-weight: 600; color: #fff; word-break: break-word;">Göreviniz</div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.02); padding: 0.4rem 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <button type="button" id="btn-custom-focus-dec" class="edit-milestone-btn" style="font-size: 1.1rem; padding: 0.1rem 0.4rem; font-weight: 800;">-</button>
+                    <span style="font-weight: 700; font-size: 1.1rem;"><span id="custom-focus-count-val">0</span> <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-dim);">/ <span id="custom-focus-target-val-label">10</span></span></span>
+                    <button type="button" id="btn-custom-focus-inc" class="edit-milestone-btn" style="font-size: 1.1rem; padding: 0.1rem 0.4rem; font-weight: 800;">+</button>
+                  </div>
+                  <div class="progress-bar-bg" style="height: 6px;">
+                    <div id="custom-focus-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Sidebar Analytics -->
+      <aside class="sidebar-column">
+        <div class="sidebar-panel">
+          
+          <!-- Key Statistics -->
+          <section class="glass-card" aria-label="Habit Analytics Statistics">
+            <h3 id="lbl-stats-header" style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem;">Habit Statistics</h3>
+            <div class="progress-stats-box">
+              <div class="stat-card">
+                <div id="stat-total-completions" class="stat-card-val">0</div>
+                <div id="lbl-stat-completed" class="stat-card-lbl">Completed Days</div>
+              </div>
+              <div class="stat-card">
+                <div id="stat-avg-completion" class="stat-card-val">0%</div>
+                <div id="lbl-stat-avg" class="stat-card-lbl">Avg Rate</div>
+              </div>
+              <div class="stat-card">
+                <div id="stat-longest-streak" class="stat-card-val">0d</div>
+                <div id="lbl-stat-longest" class="stat-card-lbl">Longest Streak</div>
+              </div>
+              <div class="stat-card">
+                <div id="stat-active-weeks" class="stat-card-val">0 / 0</div>
+                <div id="lbl-stat-weeks" class="stat-card-lbl">Weeks Completed</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Progress Chart -->
+          <section class="glass-card" aria-label="Weekly Completion Trend Chart">
+            <h3 id="lbl-chart-header" style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Weekly Completion Rates</h3>
+            <p id="lbl-chart-desc" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1.25rem;">Daily completions aggregated weekly</p>
+            <div id="completion-chart" class="chart-container">
+              <!-- Dynamically rendered vertical SVG chart bars -->
+            </div>
+          </section>
+
+          <!-- Info Guide Card -->
+          <section class="glass-card" aria-label="How it works info box" style="border-left: 4px solid var(--accent-violet);">
+            <h3 id="lbl-guide-header" style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem;">How Algorithmic Tracking Works</h3>
+            <ul id="lbl-guide-list" style="font-size: 0.8rem; color: var(--text-muted); padding-left: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+              <!-- Localized list items populated by js -->
+            </ul>
+          </section>
+
+        </div>
+      </aside>
+
+    </section>
+  </main>
+
+  <!-- GOAL CREATION WIZARD MODAL -->
+  <div id="wizard-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="lbl-wiz-title">Create Your Journey</h3>
+        <p id="lbl-wiz-desc">Set your destination. Our algorithm will map the optimal steps.</p>
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-wiz-goal-label" for="input-goal-title">What is your long-term goal?</label>
+        <input type="text" id="input-goal-title" class="form-control" placeholder="e.g. Become a fluent Russian speaker, Learn Piano, Save $10K" required>
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-wiz-duration-label">Target Duration</label>
+        <div class="radio-group">
+          <label class="radio-card active" id="label-dur-3">
+            <input type="radio" name="duration" value="3" checked>
+            <div class="radio-card-title"><span class="val-dur-3-m">3</span> <span class="lbl-wiz-months">Months</span></div>
+            <div class="radio-card-subtitle"><span class="val-dur-3-p">1</span> <span class="lbl-wiz-phases">Phase</span></div>
+          </label>
+          <label class="radio-card" id="label-dur-6">
+            <input type="radio" name="duration" value="6">
+            <div class="radio-card-title"><span class="val-dur-6-m">6</span> <span class="lbl-wiz-months">Months</span></div>
+            <div class="radio-card-subtitle"><span class="val-dur-6-p">2</span> <span class="lbl-wiz-phases">Phases</span></div>
+          </label>
+          <label class="radio-card" id="label-dur-12">
+            <input type="radio" name="duration" value="12">
+            <div class="radio-card-title"><span class="val-dur-12-m">12</span> <span class="lbl-wiz-months">Months</span></div>
+            <div class="radio-card-subtitle"><span class="val-dur-12-p">4</span> <span class="lbl-wiz-phases">Phases</span></div>
+          </label>
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem;">
+          <input type="checkbox" id="check-custom-months" style="cursor: pointer;">
+          <label id="lbl-wiz-custom-check" for="check-custom-months" style="font-size: 0.8rem; cursor: pointer; color: var(--text-muted);">Set custom duration (months)</label>
+          <input type="number" id="input-custom-months" class="form-control" min="1" max="36" value="9" style="width: 75px; padding: 0.25rem 0.5rem; display: none;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-wiz-cat-label">Select Template Category</label>
+        <div class="category-grid">
+          <label class="category-card active" id="cat-coding">
+            <input type="radio" name="category" value="coding" checked>
+            <span class="category-icon">💻</span>
+            <span id="lbl-cat-coding" class="category-name">Coding</span>
+          </label>
+          <label class="category-card" id="cat-fitness">
+            <input type="radio" name="category" value="fitness">
+            <span class="category-icon">💪</span>
+            <span id="lbl-cat-fitness" class="category-name">Fitness</span>
+          </label>
+          <label class="category-card" id="cat-language">
+            <input type="radio" name="category" value="language">
+            <span class="category-icon">🗣️</span>
+            <span id="lbl-cat-language" class="category-name">Language</span>
+          </label>
+          <label class="category-card" id="cat-writing">
+            <input type="radio" name="category" value="writing">
+            <span class="category-icon">✍️</span>
+            <span id="lbl-cat-writing" class="category-name">Writing</span>
+          </label>
+          <label class="category-card" id="cat-finance">
+            <input type="radio" name="category" value="finance">
+            <span class="category-icon">📈</span>
+            <span id="lbl-cat-finance" class="category-name">Finance</span>
+          </label>
+          <label class="category-card" id="cat-custom">
+            <input type="radio" name="category" value="custom">
+            <span class="category-icon">⚙️</span>
+            <span id="lbl-cat-custom" class="category-name">Custom</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-close-wizard" class="btn btn-secondary"><span id="lbl-wiz-cancel">Cancel</span></button>
+        <button type="button" id="btn-submit-wizard" class="btn btn-primary"><span id="lbl-wiz-submit">Generate Roadmap</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEXT INPUT DIALOG MODAL (For inline editing targets) -->
+  <div id="edit-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 450px;">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">Edit Target</h3>
+        <p id="lbl-edit-desc">Refine your milestone details to fit your schedule.</p>
+      </div>
+      <div class="form-group">
+        <label id="edit-modal-label" for="edit-modal-input">Target Text</label>
+        <input type="text" id="edit-modal-input" class="form-control" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-close-edit" class="btn btn-secondary"><span id="lbl-edit-cancel">Cancel</span></button>
+        <button type="button" id="btn-submit-edit" class="btn btn-primary"><span id="lbl-edit-save">Save Changes</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY GOALS MODAL -->
+  <div id="my-goals-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 650px; width: 90%;">
+      <div class="modal-header">
+        <h3 id="lbl-my-goals-title">My Journeys</h3>
+        <p id="lbl-my-goals-desc" style="font-size: 0.85rem; color: var(--text-muted);">View, switch, or manage all your active algorithmic habit roadmaps.</p>
+      </div>
+      <div id="my-goals-list" class="welcome-goals-list" style="max-height: 400px; margin: 1.5rem 0;">
+        <!-- Dynamically populated list of goals -->
+      </div>
+      <div class="modal-actions" style="justify-content: space-between; align-items: center; width: 100%;">
+        <button type="button" id="btn-my-goals-new" class="btn btn-primary" style="font-size: 0.85rem;"><span id="lbl-my-goals-new-btn">+ Define New</span></button>
+        <button type="button" id="btn-close-my-goals" class="btn btn-secondary"><span id="lbl-my-goals-close">Close</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE SETTINGS MODAL -->
+  <div id="profile-settings-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 500px; width: 90%;">
+      <div class="modal-header">
+        <h3 id="lbl-profile-settings-title">Profil & Ayarlar</h3>
+        <p id="lbl-profile-settings-desc" style="font-size: 0.85rem; color: var(--text-muted);">Hesap bilgilerinizi yönetin ve gizlilik ayarlarına ulaşın.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 1rem; margin: 1.5rem 0;">
+        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm); font-size: 0.9rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span style="color: var(--text-dim);" id="lbl-sett-name">Ad Soyad:</span>
+            <span style="font-weight: 600; color: #fff;" id="sett-display-fullname">--</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-dim);" id="lbl-sett-username">Kullanıcı Adı:</span>
+            <span style="font-weight: 600; color: #fff;" id="sett-display-username">--</span>
+          </div>
+        </div>
+
+        <!-- Change Password Section -->
+        <details style="font-size: 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; background: rgba(0,0,0,0.1);">
+          <summary style="font-weight: 600; cursor: pointer; color: var(--accent-teal);" id="lbl-sett-change-pass">Şifre Değiştir</summary>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem;">
+            <input type="password" id="sett-old-password" class="form-control" placeholder="Eski Şifre" style="padding: 0.35rem 0.6rem; font-size: 0.8rem;">
+            <input type="password" id="sett-new-password" class="form-control" placeholder="Yeni Şifre" style="padding: 0.35rem 0.6rem; font-size: 0.8rem;">
+            <input type="password" id="sett-new-password-confirm" class="form-control" placeholder="Yeni Şifre Doğrulama" style="padding: 0.35rem 0.6rem; font-size: 0.8rem;">
+            <button type="button" id="btn-save-password" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem; justify-content: center; width: 100%;">Şifreyi Güncelle</button>
+          </div>
+        </details>
+
+        <!-- Privacy Link -->
+        <div style="text-align: center; margin-top: 0.25rem;">
+          <button type="button" id="btn-show-privacy" class="edit-milestone-btn" style="font-size: 0.8rem; border-bottom: 1px dashed var(--accent-teal); color: var(--accent-teal); background: none; border-radius: 0; padding: 0.2rem 0;">
+            📄 Gizlilik Politikası
+          </button>
+        </div>
+
+        <!-- Appearance Theme Selection -->
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.25rem;">
+          <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-dim);" id="lbl-sett-theme-select">Görünüm Teması:</label>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem;">
+            <button type="button" id="btn-theme-default" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.4rem; justify-content: center;" title="Leopard Purple">🐆 Mor</button>
+            <button type="button" id="btn-theme-neon" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.4rem; justify-content: center;" title="Neon Blue">🌌 Mavi</button>
+            <button type="button" id="btn-theme-forest" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.4rem; justify-content: center;" title="Forest Green">🌲 Yeşil</button>
+            <button type="button" id="btn-theme-sunset" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.4rem; justify-content: center;" title="Sunset Red">🌇 Kızıl</button>
+          </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 0.5rem 0;">
+
+        <!-- Dangerous zone -->
+        <div style="border: 1px solid rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.04); padding: 1rem; border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 0.5rem;">
+          <h4 style="color: var(--accent-red); font-size: 0.85rem; font-weight: 700; margin: 0;" id="lbl-sett-danger-title">Tehlikeli Bölge</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;" id="lbl-sett-danger-desc">Hesabınızı silmek, bu cihazdaki hedeflerinizi, ilerleme geçmişinizi ve widget verilerinizi kalıcı olarak temizler.</p>
+          <button type="button" id="btn-delete-account" class="btn btn-danger" style="font-size: 0.8rem; padding: 0.5rem; justify-content: center; width: 100%;">Hesabımı ve Tüm Verilerimi Sil</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-close-profile-settings" class="btn btn-secondary" style="width: 100%; justify-content: center;"><span id="lbl-profile-settings-close">Kapat</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVACY POLICY MODAL -->
+  <div id="privacy-modal" class="modal-overlay" style="z-index: 1200;">
+    <div class="modal-card" style="max-width: 600px; width: 90%;">
+      <div class="modal-header">
+        <h3 id="lbl-privacy-title">Gizlilik Politikası (Privacy Policy)</h3>
+        <p id="lbl-privacy-subtitle" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0;">Son Güncelleme: Haziran 2026</p>
+      </div>
+      <div style="max-height: 350px; overflow-y: auto; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 1.5rem 0; padding-right: 0.5rem; display: flex; flex-direction: column; gap: 0.75rem; text-align: left;">
+        <h4 style="color: #fff; font-size: 0.85rem; font-weight: 700; margin-top: 0.5rem;">1. Veri Sorumluluğu ve Güvenliği</h4>
+        <p>ACT (Algorithmic Habit Tracker), kullanıcı gizliliğine son derece önem verir. Uygulamadaki verileriniz (hedefler, alışkanlıklar, boy/kilo ve su içme değerleriniz) varsayılan olarak tamamen <strong>yerel cihazınızın hafızasında (localStorage)</strong> saklanır. Sunucularımıza hiçbir şifre veya profil verisi gönderilmez.</p>
+        
+        <h4 style="color: #fff; font-size: 0.85rem; font-weight: 700; margin-top: 0.5rem;">2. Şifreleme ve Kimlik Doğrulama</h4>
+        <p>Hesabınız için belirlediğiniz şifreler, tarayıcınızda veya cihazınızda tek yönlü kriptografik hashing yöntemiyle şifrelenmiş olarak saklanır. Gerçek şifreniz düz metin olarak kaydedilmez.</p>
+
+        <h4 style="color: #fff; font-size: 0.85rem; font-weight: 700; margin-top: 0.5rem;">3. İzinler ve Sensör Kullanımı</h4>
+        <p>Widget'larda kullanılan boy/kilo verileri sadece vücut kitle indeksinizi (VKİ) ve su hedefinizi hesaplamak amacıyla anlık kullanılır. Uygulama, arka planda konum bilginizi veya hareketlerinizi izinsiz takip etmez.</p>
+
+        <h4 style="color: #fff; font-size: 0.85rem; font-weight: 700; margin-top: 0.5rem;">4. Hesap ve Veri Taşınabilirliği</h4>
+        <p>Google Play Store politikalarına uyumlu olarak, dilediğiniz an "Profil Ayarları" sekmesinde yer alan "Hesabımı ve Verilerimi Sil" seçeneğini kullanarak bu cihazdaki hesabınızı ve ilişkili tüm verilerinizi kalıcı olarak temizleyebilirsiniz. Bu silme işlemi anında gerçekleşir ve geri döndürülemez.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-close-privacy" class="btn btn-secondary" style="width: 100%; justify-content: center;"><span id="lbl-privacy-close">Kapat</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Footer -->
+  <footer>
+    <p>ACT &bull; Powered by Antigravity Engines &bull; <a href="#" id="lnk-footer-privacy">Gizlilik Politikası (Privacy Policy)</a></p>
+  </footer>
+
+  <!-- App logic imports -->
+  <script src="algorithms.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
